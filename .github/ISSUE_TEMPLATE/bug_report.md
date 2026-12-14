@@ -21,7 +21,7 @@ assignees: ""
 - OS:
 - Python version:
 - Browser:
-- HackerTube version:
+- DevVault version:
 
 ## Logs or screenshots
 Remove personal data, tokens and private URLs before posting.

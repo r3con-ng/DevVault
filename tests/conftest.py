@@ -7,19 +7,20 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-_TEMP = tempfile.TemporaryDirectory(prefix="hackertube-tests-")
+_TEMP = tempfile.TemporaryDirectory(prefix="devvault-tests-")
 _TEST_ROOT = Path(_TEMP.name)
-os.environ["HACKERTUBE_DATA_DIR"] = str(Path(__file__).parent / "fixtures")
-os.environ["HACKERTUBE_DB_PATH"] = str(_TEST_ROOT / "test.db")
+os.environ["DEVVAULT_DATA_DIR"] = str(Path(__file__).parent / "fixtures")
+os.environ["DEVVAULT_DB_PATH"] = str(_TEST_ROOT / "test.db")
 
-connection = sqlite3.connect(os.environ["HACKERTUBE_DB_PATH"])
+connection = sqlite3.connect(os.environ["DEVVAULT_DB_PATH"])
 connection.executescript("""
 CREATE TABLE videos (
   vid TEXT PRIMARY KEY, url TEXT, title TEXT, channel TEXT, summary TEXT, why_hn TEXT,
   content_type TEXT, level TEXT, shelf_life TEXT, primary_topic TEXT, tags TEXT,
   categories TEXT, quote TEXT, hn TEXT, score REAL,
   hn_recommenders INTEGER, hn_mentions INTEGER, hn_rec_months INTEGER,
-  hn_strong_recs INTEGER, hn_first_year INTEGER, hn_last_year INTEGER
+  hn_strong_recs INTEGER, hn_first_year INTEGER, hn_last_year INTEGER,
+  duration_seconds INTEGER, duration_live INTEGER NOT NULL DEFAULT 0, duration_missing INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE mentions (
   hn_comment_id TEXT, hn_url TEXT, vid TEXT, author TEXT, month TEXT, story_title TEXT,
@@ -56,11 +57,16 @@ for index, (vid, title, summary, kind, topic) in enumerate(records, start=1):
         "Recommended in community discussions", kind, "Beginner", "evergreen", topic,
         tags, categories, "null", hn, float(index), index * 2, index, 1, 1, 2018, 2026,
     )
-    connection.execute("INSERT INTO videos VALUES (" + ",".join(["?"] * 21) + ")", row)
+    connection.execute("INSERT INTO videos VALUES (" + ",".join(["?"] * 24) + ")", (*row, 900 + index * 60, 0, 0))
     connection.execute(
         "INSERT INTO video_fts VALUES (?,?,?,?,?,?,?,?)",
         (vid, title, "Test Channel", summary, "Recommended in community discussions", topic, topic, topic),
     )
 
+# Deterministic co-recommendation edges exercise personalised ranking and pagination.
+connection.executemany(
+    "INSERT INTO related (vid, related_vid, shared_recommenders) VALUES (?,?,?)",
+    [("testvid001", f"testvid{index:03d}", 12 - index) for index in range(2, 10)],
+)
 connection.commit()
 connection.close()

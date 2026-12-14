@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="description" content="DevVault — community-curated developer video discovery and learning.">
+<title>Categories — DevVault</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="apple-touch-icon" href="/static/devvault-mark.svg">
+<link rel="stylesheet" href="/static/reference.css"><link rel="stylesheet" href="/static/multipage.css">
+</head>
+<body>
+<a class="skip-link" href="#view">Skip to content</a>
+<header class="top">
+  <div class="left">
+    <button class="icon" id="sidebar-toggle" aria-label="Toggle navigation" aria-controls="side" aria-expanded="true">☰</button>
+    <a class="brand" href="/" aria-label="DevVault home"><img class="brand-mark" src="/static/devvault-mark.svg" alt="" width="32" height="32"><span class="word">Dev<span class="brand-accent">Vault</span></span></a>
+  </div>
+  <form class="search" id="global-search" action="/browse">
+    <input id="search-input" type="search" name="q" aria-label="Search videos, topics and channels" placeholder="Search videos, topics and channels" autocomplete="off">
+    <button type="submit" aria-label="Search">⌕</button>
+  </form>
+  <div class="right">
+    <button class="icon" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">◐</button>
+    <a class="icon" href="/about" aria-label="About DevVault" title="About DevVault">ⓘ</a>
+  </div>
+</header>
+<nav class="side" id="side" aria-label="Main navigation">
+  <a href="/" data-nav="home"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></a>
+  <a href="/browse" data-nav="browse"><span class="nav-icon" aria-hidden="true">▤</span><span>Browse all</span></a>
+  <a href="/daily" data-nav="daily"><span class="nav-icon" aria-hidden="true">✦</span><span>Daily Mix</span></a>
+  <a href="/for-you" data-nav="for-you"><span class="nav-icon" aria-hidden="true">✧</span><span>For you</span></a>
+  <a href="/evergreen" data-nav="evergreen"><span class="nav-icon" aria-hidden="true">◇</span><span>Evergreen</span></a>
+  <a href="/progress" data-nav="progress"><span class="nav-icon" aria-hidden="true">▥</span><span>Learning progress</span></a>
+  <a href="/categories" data-nav="categories"><span class="nav-icon" aria-hidden="true">▦</span><span>Categories</span></a>
+  <a href="/liked" data-nav="liked"><span class="nav-icon" aria-hidden="true">♥</span><span>Liked</span></a>
+  <a href="/history" data-nav="history"><span class="nav-icon" aria-hidden="true">◷</span><span>History</span></a>
+  <a href="/watched" data-nav="watched"><span class="nav-icon" aria-hidden="true">✓</span><span>Watched</span></a>
+  <a href="/later" data-nav="later"><span class="nav-icon" aria-hidden="true">◴</span><span>Watch later</span></a>
+  <a href="/playlists" data-nav="playlists"><span class="nav-icon" aria-hidden="true">☷</span><span>Learning paths</span></a>
+  <a href="/settings" data-nav="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span></a>
+  <div class="side-divider"></div>
+  <div class="side-note"><strong>DevVault.</strong><p>Curiosity, curated. Discover talks and ideas worth your time.</p><a href="/about">About this project →</a></div>
+  <div class="side-foot">Independent project · Local library</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main id="view" data-page="categories"><section class="pagehead"><h1>Explore categories</h1><p class="sub">Browse the catalogue by field and topic.</p></section><div id="status" class="status"></div><div id="categories-root" class="explore"></div></main>
+<footer class="mp-footer"><span><strong>DevVault.</strong> Independent community project · Inspired by HackerTube</span><span>Not affiliated with HackerTube, YouTube, Google, Hacker News or Y Combinator.</span></footer>
+<script src="/static/multipage.js" defer></script>
+</body></html>

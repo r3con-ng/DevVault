@@ -13,3 +13,6 @@ data/*.db-wal
 models/
 *.log
 .DS_Store
+
+data/durations.json
+data/youtube_availability.json

@@ -7,16 +7,16 @@ from pathlib import Path
 
 from fastembed import TextEmbedding
 
-MODEL = os.environ.get("HACKERTUBE_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
-CACHE = Path(os.environ.get("HACKERTUBE_MODEL_CACHE", Path.home() / ".cache" / "hackertube" / "fastembed"))
-MARKER = CACHE / "hackertube-semantic-ready.json"
+MODEL = os.environ.get("DEVVAULT_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
+CACHE = Path(os.environ.get("DEVVAULT_MODEL_CACHE", Path.home() / ".cache" / "devvault" / "fastembed"))
+MARKER = CACHE / "devvault-semantic-ready.json"
 
 if __name__ == "__main__":
     CACHE.mkdir(parents=True, exist_ok=True)
     print(f"Preparing CPU/ONNX query model: {MODEL}")
     encoder = TextEmbedding(model_name=MODEL, cache_dir=str(CACHE))
     import numpy as np
-    vector = np.asarray(next(encoder.embed(["HackerTube local semantic search"])), dtype=np.float32)
+    vector = np.asarray(next(encoder.embed(["DevVault local semantic search"])), dtype=np.float32)
     if vector.shape != (384,):
         raise SystemExit(f"Model dimension {vector.shape} does not match the supplied 384-dimensional catalogue vectors.")
     vector /= max(float(np.linalg.norm(vector)), 1e-12)

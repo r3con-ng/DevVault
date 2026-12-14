@@ -1,75 +1,152 @@
-# HackerTube
+# DevVault
 
-A local-first, Hacker News-curated video discovery and learning platform. The frontend is plain HTML, CSS and vanilla JavaScript; the backend is FastAPI with SQLite/FTS5.
+> Discover ideas. Build knowledge. Keep learning.
 
-## Features
+DevVault is an independent, community-curated video discovery and learning platform for developers and curious learners. It brings together technical talks, lectures, explainers and educational videos with community recommendation signals, topic discovery and lightweight learning tools.
 
-- Community-ranked discovery feed with 6,454 catalogue videos.
-- Keyword search with SQLite FTS5 and optional hybrid semantic search.
-- Hybrid search uses local query embeddings plus supplied 384-dimensional catalogue embeddings and reciprocal-rank fusion.
-- Local personalised recommendations from likes, watched items, Watch Later, HN co-recommendation edges and catalogue vectors.
-- Six curated learning paths and per-path completion percentages.
-- Video detail workspace with browser-local notes and user-supplied timestamped transcript chapters.
-- Local likes, Watch Later, watched status and history.
-- Responsive YouTube-inspired interface, topic browsing and persistent light/dark theme.
-- Security headers, HTTPS-only external HN links, bounded API inputs and SQL parameterisation.
-- Automated API regression tests and GitHub Actions CI.
+Inspired by the Hacker News ecosystem and the publicly available HackerTube catalogue, DevVault is a separate project with its own implementation and visual identity. It is not affiliated with HackerTube, YouTube, Google, Hacker News or Y Combinator.
+
+## Highlights
+
+- **Community-led discovery:** explore a curated catalogue using Hacker News recommendation and discussion signals.
+- **Daily Mix:** a date-seeded selection designed to balance relevance with topic and channel diversity.
+- **Search:** SQLite FTS5 search with optional local semantic retrieval.
+- **Personalised recommendations:** local recommendations based on saved and watched videos.
+- **Learning paths:** curated collections with progress tracking.
+- **Personal library:** likes, Watch Later, watched status and viewing history.
+- **Study workspace:** browser-local notes and user-supplied timestamped transcript chapters.
+- **Local-first privacy:** no account, hosted inference API or cross-device synchronisation is required.
+
+## Interface
+
+DevVault uses a multi-page HTML interface. Each major destination has its own URL and HTML document, with shared navigation, search, theme controls and visual components.
+
+| Destination | Route |
+|---|---|
+| Home | `/` |
+| Browse and search | `/browse` |
+| Daily Mix | `/daily` |
+| For You | `/for-you` |
+| Evergreen | `/evergreen` |
+| Categories | `/categories` |
+| Liked videos | `/liked` |
+| Viewing history | `/history` |
+| Watched videos | `/watched` |
+| Watch Later | `/later` |
+| Learning paths | `/playlists` |
+| Learning progress | `/progress` |
+| Video details | `/watch/{video-id}` |
+| Settings | `/settings` |
+| About | `/about` |
+
+## Technology
+
+| Layer | Technology |
+|---|---|
+| Frontend | Semantic HTML, CSS, vanilla JavaScript |
+| API | Python and FastAPI |
+| Catalogue | SQLite and FTS5 |
+| Optional semantic retrieval | FastEmbed and ONNX Runtime on CPU |
+| Tests | pytest and FastAPI TestClient |
+
+The core application does not require a hosted AI service, paid inference API, PyTorch or CUDA.
 
 ## Requirements
 
-- Python 3.11+
-- Existing sibling dataset folder: `../hackertube-data/`
-- Node.js (only for the JavaScript syntax check)
-- NumPy (installed by the base requirements; used for vector similarity)
+- Python 3.11 or later
+- Node.js (for JavaScript syntax checks)
+- The source catalogue files in a local data directory
+- Optional: a YouTube Data API v3 key for duration metadata enrichment
+- Optional: yt-dlp for public video availability checks
 
-## Run on Garuda Linux / Arch
+## Installation
+
+The source catalogue is maintained separately from the application repository. Place the catalogue directory alongside the project, or set `DEVVAULT_DATA_DIR` to its location.
 
 ```bash
-cd "/run/media/dark_andr0xy/X-Drive/01_Projects & Development/Hackertube Clone/HackerTube"
+git clone https://github.com/r3con-ng/DevVault.git
+cd DevVault
+
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+
 python scripts/import_data.py
 uvicorn app.main:app --host 127.0.0.1 --port 8765 --reload
 ```
 
-Open http://127.0.0.1:8765
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765).
 
-## Enable true hybrid semantic search (optional)
+The importer generates `data/devvault.db`. Source JSONL files are read-only inputs and are not modified. The catalogue and generated database are not included in this repository.
 
-The default install remains lightweight and uses SQLite FTS5. To enable query-level semantic search, install the optional local encoder and cache its model once:
+## Optional semantic search
+
+Keyword search is available by default. To enable local semantic query encoding:
 
 ```bash
-source .venv/bin/activate
 pip install -r requirements-ml.txt
 python scripts/setup_semantic_search.py
 ```
 
-Restart the server. Search mode defaults to Hybrid and uses FastEmbed with ONNX Runtime on CPU. The default model is BAAI/bge-small-en-v1.5, the same model family used to create the supplied catalogue vectors. The setup script caches the model under `~/.cache/hackertube/fastembed`; API requests only load a verified local cache and never download weights. If the optional dependency/model is missing, the API explicitly reports a keyword fallback. No PyTorch, CUDA, hosted inference or API key is required.
+The default encoder is BAAI/bge-small-en-v1.5 and runs through ONNX Runtime on CPU. Model files are cached locally. The selected encoder must be compatible with the embedding space used by the catalogue vectors.
 
-To select a different compatible local model, set `HACKERTUBE_EMBED_MODEL` before starting the server. It must produce 384-dimensional vectors from the same embedding space as the catalogue; a matching dimension alone does not guarantee semantic compatibility.
+## Optional duration metadata
 
-## Data and privacy
+YouTube duration metadata is not included in the source catalogue. To enrich a local installation:
 
-The importer reads the original `../hackertube-data` directory and creates a local SQLite database in `data/hackertube.db`. The source dataset is not modified. Set `HACKERTUBE_DATA_DIR` to override the dataset location.
-
-Likes, Watch Later, watched IDs, history, study notes and pasted transcripts stay in browser localStorage. They are not synced to an account or server. Clearing browser site data removes them.
-
-## Development and tests
+1. Enable YouTube Data API v3 in Google Cloud Console.
+2. Create an API key restricted to YouTube Data API v3.
+3. Keep the key in an environment variable; do not add it to source files.
 
 ```bash
-pip install -r requirements-dev.txt
-node --check static/app.js
-python -m compileall -q app scripts tests
-pytest -q
+export YOUTUBE_API_KEY="your-restricted-key"
+python scripts/fetch_durations.py
+python scripts/import_data.py
 ```
 
-See [Architecture](docs/ARCHITECTURE.md), [Security](SECURITY.md), [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md).
+The fetcher writes a resumable local cache to `data/durations.json`. Use `--limit 50` for a small test or `--refresh` to refresh cached records. The cache is excluded from version control. API quota and YouTube developer policies apply.
 
-## License
+## Optional full-catalogue availability check
 
-The original HackerTube application code is released under the [MIT License](LICENSE). The external `hackertube-data` dataset is not included and remains subject to its own terms and licensing.
+To inspect whether catalogue videos are currently discoverable through YouTube, install yt-dlp and run the rate-limited checker:
 
-## Scope and release notes
+```bash
+pip install yt-dlp
+python scripts/check_availability.py
+```
 
-This is a local-first release candidate, not a hosted multi-user service. Authentication, cross-device sync, automatic transcript acquisition and production deployment are not included. Do not expose the development server to an untrusted network without a separate deployment security review. No paid API is required.
+The checker queries the multi-video watch page in batches of up to 50 IDs and performs individual metadata checks for IDs omitted from a batch. It does not download video media. Results are checkpointed to `data/youtube_availability.json`, which is excluded from Git; rerunning the command resumes from the last completed IDs. Use `--refresh` to recheck every ID, `--limit 50` for a small test, or `--sleep 2` to increase the delay between batch requests.
+
+Availability is a point-in-time observation. An accessible result means the unauthenticated watch page returned the video; the checker does not distinguish public from unlisted visibility or verify embed permissions. Regional restrictions, age settings, account requirements and future removals can affect playback differently from catalogue discoverability. This check is not a substitute for an end-user playback test.
+
+## Privacy and data handling
+
+- Personal library data, notes and user-supplied transcripts are stored in browser `localStorage`.
+- Personal data is not sent to a DevVault account or synchronised to a server.
+- The optional duration and availability caches and generated database remain local and are excluded from Git.
+- Video playback and thumbnails are served by YouTube and may contact YouTube domains.
+- The development server binds to localhost by default. Public hosting requires a separate security review.
+
+## Dataset attribution and licensing
+
+The catalogue is based on the separate HackerTube open dataset, released under the [Open Data Commons Attribution License (ODC-By) v1.0](https://opendatacommons.org/licenses/by/1-0/), and derived from [open-index/hacker-news](https://huggingface.co/datasets/open-index/hacker-news). Redistributions and derivative catalogue uses must preserve the applicable attribution.
+
+Please credit [HackerTube](https://hackertube.org/) and the upstream dataset. Hacker News is provided by Y Combinator; comments remain the work of their authors. Video titles, thumbnails and channel names belong to their respective creators.
+
+The DevVault application code is licensed under the [MIT License](LICENSE). The external catalogue is not included in this repository and remains subject to its own licence and attribution requirements.
+
+## Development
+
+```bash
+node --check static/multipage.js
+python -m compileall -q app scripts tests
+python scripts/audit_catalogue.py
+pytest -q
+git diff --check
+```
+
+See the [architecture](docs/ARCHITECTURE.md), [frontend structure](docs/FRONTEND_STRUCTURE.md), [accessibility and availability review](docs/ACCESSIBILITY_AND_AVAILABILITY_QA.md), [release checklist](docs/RELEASE_CHECKLIST.md), [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
+
+## Project status
+
+DevVault is under active development. Authentication, cloud synchronisation, automatic transcript acquisition and public multi-user hosting are not part of the current release scope. See the [changelog](CHANGELOG.md) and [release checklist](docs/RELEASE_CHECKLIST.md) for verification status.
