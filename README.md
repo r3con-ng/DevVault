@@ -68,7 +68,7 @@ See [Architecture](docs/ARCHITECTURE.md), [Security](SECURITY.md), [Contributing
 
 ## License
 
-No license has been selected yet. Choose and add one before making the repository public; see `docs/RELEASE_CHECKLIST.md`.
+The original HackerTube application code is released under the [MIT License](LICENSE). The external `hackertube-data` dataset is not included and remains subject to its own terms and licensing.
 
 ## Scope and release notes
 

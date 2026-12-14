@@ -11,7 +11,7 @@
 - [x] README, architecture, security, contributing and changelog documents.
 
 ## Before publishing
-- [ ] Choose and add an open-source license.
+- [x] Choose and add the MIT License for original project code.
 - [ ] Create or select the destination GitHub repository and confirm its visibility.
 - [ ] Review all source files and remove any personal/local-only paths.
 - [ ] Capture fresh desktop and mobile screenshots.
