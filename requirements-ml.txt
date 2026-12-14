@@ -1,0 +1,2 @@
+# Optional CPU-friendly local query embeddings (ONNX Runtime; no PyTorch/CUDA)
+fastembed>=0.7,<1.0
