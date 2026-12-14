@@ -16,3 +16,8 @@ models/
 
 data/durations.json
 data/youtube_availability.json
+
+# Private production catalogue package; upload to Vercel Blob, never commit.
+data/devvault-catalogue.zip
+.vercel
+.env*

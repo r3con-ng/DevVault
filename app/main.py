@@ -12,6 +12,8 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.catalogue_runtime import database_path, taxonomy_path
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = Path(os.environ.get("DEVVAULT_DATA_DIR", ROOT.parent / "hackertube-data"))
 DB_PATH = Path(os.environ.get("DEVVAULT_DB_PATH", ROOT / "data" / "devvault.db"))
@@ -36,10 +38,15 @@ async def security_headers(request, call_next):
 
 
 def db() -> sqlite3.Connection:
-    if not DB_PATH.exists():
-        raise RuntimeError("Database not found. Run: python scripts/import_data.py")
-    conn = sqlite3.connect(DB_PATH)
+    path = database_path(DB_PATH)
+    if not path.exists():
+        raise RuntimeError(
+            "Database not found. Run scripts/import_data.py locally or configure "
+            "DEVVAULT_CATALOGUE_BLOB_URL and BLOB_READ_WRITE_TOKEN on Vercel."
+        )
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=10)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA query_only = ON")
     return conn
 
 
@@ -372,7 +379,8 @@ def search(q: str = Query(..., min_length=1, max_length=200), limit: int = Query
 
 @app.get("/api/categories")
 def categories():
-    with (DATA_DIR / "taxonomy.json").open(encoding="utf-8") as f:
+    path = taxonomy_path(DATA_DIR / "taxonomy.json")
+    with path.open(encoding="utf-8") as f:
         taxonomy = json.load(f)
     return taxonomy
 
